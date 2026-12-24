@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FlowSpool · Studio</title><link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script>
+<header><strong><b>↳</b> FlowSpool</strong><span>Workflow studio</span>
+<form id="auth"><input id="token" type="password" placeholder="Access token" aria-label="Access token" required><button id="connect">Connect</button></form></header>
+<main>
+<div class="row"><h1>Workflows</h1><select aria-label="Saved workflows" id="saved"><option>Connect to load</option></select><button id="create">+ New</button></div>
+<div class="grid">
+<section><h2>Step library</h2><p>Drag a step onto the canvas or click to append.</p><div id="palette"></div></section>
+<section class="canvas"><div class="row"><input aria-label="Workflow name" id="name" value="support"><button class="primary" id="save">Save flow</button></div>
+<div class="start">↓ &nbsp; Incoming text</div><div id="steps"></div><p>Drag to reorder. Use arrows for keyboard control.</p>
+<details><summary>Schedule in UTC</summary><input aria-label="Cron" id="cron" placeholder="0 9 * * 1-5"><textarea id="scheduleText" aria-label="Scheduled input" placeholder="Scheduled input"></textarea></details>
+</section>
+<section><h2>Test run</h2><p>Runs the saved workflow, including any delivery steps.</p><textarea id="payload" aria-label="Test input">Hello from FlowSpool</textarea><button id="run" class="primary">▷ Run saved flow</button><pre id="result" aria-live="polite">Waiting for a run</pre>
+<h2>Provider usage</h2><p>Last 30 days · Estimated USD</p><div id="usage">Connect to view usage</div></section>
+</div>
+<p id="status" role="status">Connect with your access token to save or run workflows.</p>
+</main></html>

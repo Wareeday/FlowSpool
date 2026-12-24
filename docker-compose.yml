@@ -1,0 +1,95 @@
+x-service: &service
+  build: .
+  depends_on:
+    postgres:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+    demo:
+      condition: service_started
+  environment: &env
+    REDIS_ADDR: redis:6379
+    DATABASE_URL: postgres://demo:demo@postgres:5432/flowspool?sslmode=disable
+    OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+    NOTIFY_URL: ${NOTIFY_URL:-}
+    WHATSAPP_URL: ${WHATSAPP_URL:-}
+    WHATSAPP_TOKEN: ${WHATSAPP_TOKEN:-}
+    WHATSAPP_TO: ${WHATSAPP_TO:-}
+    GROQ_KEY: ${GROQ_KEY:-}
+    CLAUDE_KEY: ${CLAUDE_KEY:-}
+    GEMINI_KEY: ${GEMINI_KEY:-}
+    OPENAI_KEY: ${OPENAI_KEY:-}
+  volumes:
+    - ./compose-flows.json:/flows.json:ro
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: demo
+      POSTGRES_PASSWORD: demo
+      POSTGRES_DB: flowspool
+    volumes: ["database:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U demo -d flowspool"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  redis:
+    image: redis:7.2-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - queue:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+  demo:
+    build: .
+    entrypoint: ["/demo"]
+    environment:
+      DEMO_ADDR: ":9090"
+  api:
+    <<: *service
+    ports: ["127.0.0.1:8080:8080"]
+    environment:
+      <<: *env
+      OTEL_SERVICE_NAME: flowspool-api
+      ADDR: ":8080"
+      API_TOKEN: ${API_TOKEN:-local-example-token}
+  worker:
+    <<: *service
+    environment:
+      <<: *env
+      ROLE: worker
+      METRICS_ADDR: ":9091"
+      OTEL_SERVICE_NAME: flowspool-worker
+      CONCURRENCY: "8"
+  scheduler:
+    <<: *service
+    environment:
+      <<: *env
+      ROLE: scheduler
+  jaeger:
+    profiles: [observe]
+    image: jaegertracing/all-in-one:1.62.0
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+    ports: ["127.0.0.1:16686:16686"]
+  prometheus:
+    profiles: [observe]
+    image: prom/prometheus:v3.2.1
+    volumes: ["./ops/prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
+    ports: ["127.0.0.1:9090:9090"]
+  grafana:
+    profiles: [observe]
+    image: grafana/grafana:11.6.0
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-local-grafana-demo}
+    volumes:
+      - ./ops/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./ops/grafana/dashboard.json:/etc/flowspool/dashboard.json:ro
+    ports: ["127.0.0.1:3000:3000"]
+volumes:
+  database:
+  queue:

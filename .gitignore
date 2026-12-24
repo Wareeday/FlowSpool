@@ -1,0 +1,6 @@
+.env*
+*.log
+flowspool
+*.out
+*.rdb
+.DS_Store

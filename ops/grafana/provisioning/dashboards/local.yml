@@ -1,0 +1,6 @@
+apiVersion: 1
+providers:
+  - name: FlowSpool
+    type: file
+    options:
+      path: /etc/flowspool

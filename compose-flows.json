@@ -1,0 +1,11 @@
+{
+  "providers": [
+    {"name":"economy","url":"http://demo:9090/down","model":"mock-small"},
+    {"name":"backup","url":"http://demo:9090/chat","model":"mock-large"}
+  ],
+  "flows":{
+    "clean":{"steps":["trim","uppercase"]},
+    "support":{"steps":["trim","llm"]},
+    "heartbeat":{"steps":["uppercase"],"cron":"* * * * *","text":"scheduled check"}
+  }
+}

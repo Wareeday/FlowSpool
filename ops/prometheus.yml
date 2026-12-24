@@ -1,0 +1,8 @@
+global:
+  scrape_interval: 10s
+scrape_configs:
+  - job_name: workers
+    dns_sd_configs:
+      - names: [worker]
+        type: A
+        port: 9091
