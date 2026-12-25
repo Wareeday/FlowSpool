@@ -24,7 +24,7 @@ go run ./cmd/loadtest -n 100 -c 10
 docker compose down
 ```
 
-The scripts need Bash, curl and jq. The load client needs Go 1.24.4 or later. Only run these checks against a disposable demo with the original support workflow. The volumes persist after shutdown.
+The scripts need Bash, curl and jq. The load client needs Go 1.26.0 or later. Only run these checks against a disposable demo with the original support workflow. The volumes persist after shutdown.
 
 ## Architecture
 
